@@ -29,9 +29,16 @@ from tests.backend.data.mistral import (
     STREAMED_TOOL_CONVERSATION_PARAMS as MISTRAL_STREAMED_TOOL_CONVERSATION_PARAMS,
     TOOL_CONVERSATION_PARAMS as MISTRAL_TOOL_CONVERSATION_PARAMS,
 )
+from tests.backend.data.ollama import (
+    SIMPLE_CONVERSATION_PARAMS as OLLAMA_SIMPLE_CONVERSATION_PARAMS,
+    STREAMED_SIMPLE_CONVERSATION_PARAMS as OLLAMA_STREAMED_SIMPLE_CONVERSATION_PARAMS,
+    STREAMED_TOOL_CONVERSATION_PARAMS as OLLAMA_STREAMED_TOOL_CONVERSATION_PARAMS,
+    TOOL_CONVERSATION_PARAMS as OLLAMA_TOOL_CONVERSATION_PARAMS,
+)
 from vibe.core.config import ModelConfig, ProviderConfig
 from vibe.core.llm.backend.generic import GenericBackend
 from vibe.core.llm.backend.mistral import MistralBackend
+from vibe.core.llm.backend.ollama import OllamaBackend
 from vibe.core.llm.exceptions import BackendError
 from vibe.core.llm.types import BackendLike
 from vibe.core.types import LLMChunk, LLMMessage, Role, ToolCall
@@ -46,6 +53,8 @@ class TestBackend:
             *FIREWORKS_TOOL_CONVERSATION_PARAMS,
             *MISTRAL_SIMPLE_CONVERSATION_PARAMS,
             *MISTRAL_TOOL_CONVERSATION_PARAMS,
+            *OLLAMA_SIMPLE_CONVERSATION_PARAMS,
+            *OLLAMA_TOOL_CONVERSATION_PARAMS,
         ],
     )
     async def test_backend_complete(
@@ -64,6 +73,7 @@ class TestBackend:
             BackendClasses = [
                 GenericBackend,
                 *([MistralBackend] if base_url == "https://api.mistral.ai" else []),
+                *([OllamaBackend] if base_url == "http://127.0.0.1:11434" else []),
             ]
             for BackendClass in BackendClasses:
                 backend: BackendLike = BackendClass(provider=provider)
@@ -115,6 +125,8 @@ class TestBackend:
             *FIREWORKS_STREAMED_TOOL_CONVERSATION_PARAMS,
             *MISTRAL_STREAMED_SIMPLE_CONVERSATION_PARAMS,
             *MISTRAL_STREAMED_TOOL_CONVERSATION_PARAMS,
+            *OLLAMA_STREAMED_SIMPLE_CONVERSATION_PARAMS,
+            *OLLAMA_STREAMED_TOOL_CONVERSATION_PARAMS,
         ],
     )
     async def test_backend_complete_streaming(
@@ -136,6 +148,7 @@ class TestBackend:
             BackendClasses = [
                 GenericBackend,
                 *([MistralBackend] if base_url == "https://api.mistral.ai" else []),
+                *([OllamaBackend] if base_url == "http://127.0.0.1:11434" else []),
             ]
             for BackendClass in BackendClasses:
                 backend: BackendLike = BackendClass(provider=provider)
@@ -210,6 +223,16 @@ class TestBackend:
             (
                 "https://api.mistral.ai",
                 MistralBackend,
+                httpx.Response(status_code=429, text="Rate Limit Exceeded"),
+            ),
+            (
+                "http://127.0.0.1:11434",
+                OllamaBackend,
+                httpx.Response(status_code=500, text="Internal Server Error"),
+            ),
+            (
+                "http://127.0.0.1:11434",
+                OllamaBackend,
                 httpx.Response(status_code=429, text="Rate Limit Exceeded"),
             ),
         ],

@@ -146,6 +146,7 @@ class SessionLoggingConfig(BaseSettings):
 class Backend(StrEnum):
     MISTRAL = auto()
     GENERIC = auto()
+    OLLAMA = auto()
 
 
 class ProviderConfig(BaseModel):
@@ -266,6 +267,11 @@ DEFAULT_PROVIDERS = [
         name="llamacpp",
         api_base="http://127.0.0.1:8080/v1",
         api_key_env_var="",  # NOTE: if you wish to use --api-key in llama-server, change this value
+    ),
+    ProviderConfig(
+        name="ollama",
+        api_base="http://127.0.0.1:11434/v1",
+        backend=Backend.OLLAMA,
     ),
 ]
 
